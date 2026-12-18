@@ -34,10 +34,7 @@
   ],
   "xcconfig": {
     "fileRefUuid": "074F3370C5D61C114F081477",
-    "configUuids": [
-      "13B07F941A680F5B00A75B9A",
-      "13B07F951A680F5B00A75B9A"
-    ],
+    "configUuids": ["13B07F941A680F5B00A75B9A", "13B07F951A680F5B00A75B9A"],
     "includedByConfigUuids": [],
     "removedPodsRootReactNativePath": false
   },
