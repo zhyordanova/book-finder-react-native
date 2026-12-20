@@ -1,0 +1,5 @@
+ios/build/
+ios/Pods/
+android/build/
+android/.gradle/
+**/generated/
