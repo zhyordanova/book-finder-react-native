@@ -26,6 +26,13 @@ export async function searchBooks({
     signal,
   });
 
+  if (response.status === 422) {
+    return {
+      books: [],
+      total: 0,
+    };
+  }
+
   if (!response.ok) {
     throw new Error(`Failed to fetch books: ${response.status}`);
   }
