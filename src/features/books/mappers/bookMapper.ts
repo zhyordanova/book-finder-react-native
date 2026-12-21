@@ -31,7 +31,7 @@ export function mapBookDetails(dto: BookDetailsDTO): BookDetails {
     coverUrl: dto.covers?.[0]
       ? `https://covers.openlibrary.org/b/id/${dto.covers[0]}-L.jpg`
       : undefined,
-    firstPublishDate: dto.first_published_date,
+    firstPublishDate: dto.first_publish_date,
     subjects: dto.subjects ?? [],
   };
 }

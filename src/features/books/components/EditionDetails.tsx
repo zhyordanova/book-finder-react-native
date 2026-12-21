@@ -32,8 +32,8 @@ export function EditionDetails({
               ? 'Still loading...'
               : 'Loading...'
             : isError
-              ? 'Unavailable'
-              : formatList(publishers)
+            ? 'Unavailable'
+            : formatList(publishers)
         }
       />
       <DetailRow
@@ -54,8 +54,8 @@ export function EditionDetails({
               ? 'Still loading...'
               : 'Loading...'
             : isError
-              ? 'Unavailable'
-              : numberOfPages ?? '—'
+            ? 'Unavailable'
+            : numberOfPages ?? '—'
         }
       />
     </View>

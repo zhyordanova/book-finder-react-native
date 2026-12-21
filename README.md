@@ -1,97 +1,140 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Book Finder
 
-# Getting Started
+A cross-platform mobile app for searching books in the Open Library catalog and viewing information about a selected work. Built with React Native and TypeScript for iOS and Android.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- Search by title or author (minimum query length: 3 characters).
+- Paginated search results, with 20 results requested per page.
+- A details screen for the selected work, including available description, subjects, cover, publication date, publisher, and page count.
+- Loading, empty, and error states, with retry actions for failed requests.
+- Request timeout (15 seconds) and a "Still loading..." message when a request takes longer than 3 seconds.
+- Placeholder artwork when a book cover is unavailable or cannot be loaded.
+- Native stack navigation between search results and book details.
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+Book and edition metadata may be incomplete because the app displays data supplied by Open Library.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Demo
+
+| iOS                                                  | Android                                                      |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| <img src="doc/ios.gif" width="250" alt="iOS demo" /> | <img src="doc/android.gif" width="250" alt="Android demo" /> |
+
+## Technology
+
+- **Framework:** React Native (bootstrapped with [`@react-native-community/cli`](https://github.com/react-native-community/cli))
+- **Language:** TypeScript
+- **Navigation:** React Navigation Native Stack
+- **Data Fetching and Caching:** TanStack Query for server-state lifecycle and in-memory caching
+- **Styling:** React Native `StyleSheet`
+- **Data Source:** [Open Library Search, Works, and Editions APIs](https://openlibrary.org/developer/api)
+
+## Requirements
+
+Use the React Native environment setup for your operating system. This project requires Node.js `^22.13.0`, `^24.3.0`, or `>=26.0.0` (odd-numbered releases such as 23.x and 25.x are not supported). iOS development also requires Xcode and CocoaPods; Android development requires Android Studio and the Android SDK.
+
+## Getting started
+
+Install JavaScript dependencies from the project root:
 
 ```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+npm install
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
-npm run android
-
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+For iOS, install the Ruby dependencies and CocoaPods dependencies:
 
 ```sh
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
+cd ios
 bundle exec pod install
+cd ..
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+Start Metro in one terminal:
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+npm start
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+In another terminal, launch the app on a running emulator or connected device:
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+```sh
+npm run ios
+```
 
-## Step 3: Modify your app
+or:
 
-Now that you have successfully run the app, let's make changes!
+```sh
+npm run android
+```
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+## App structure
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+```text
+src/
+├── app/                  # Native stack navigation and route parameter types
+├── components/           # Shared loading, error, empty, and detail UI
+├── constants/            # Shared UI constants
+├── features/books/
+│   ├── api/              # Open Library requests
+│   ├── components/       # Book search and detail components
+│   ├── hooks/            # Slow-request feedback hook
+│   ├── mappers/          # API response to app model mapping
+│   ├── queries/          # Query keys and TanStack Query hooks
+│   ├── screens/
+│   │   ├── home/         # Search screen and focused tests
+│   │   └── book-details/ # Book details screen and focused tests
+│   ├── types/            # API DTOs and app-facing book models
+│   └── utils/            # Formatting and request timeout helpers
+├── providers/            # TanStack Query provider
+└── theme/                # Colors, spacing, and typography
+```
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Data flow
 
-## Congratulations! :tada:
+1. The user enters a title or author and submits the search.
+2. The search screen calls the Open Library Search API and loads more results as the list reaches the end.
+3. Selecting a result navigates to the details screen with the work key and author names from the search result.
+4. The details screen loads the work data and the first edition returned by Open Library.
+5. API responses are mapped to app-facing TypeScript models before they reach the UI.
 
-You've successfully run and modified your React Native App. :partying_face:
+## Checks
 
-### Now what?
+The project includes scripts for tests, TypeScript checking, and linting:
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+```sh
+npm test
+npm run typecheck
+npm run lint
+```
 
-# Troubleshooting
+The test suite includes API, mapper, utility, timeout, screen, and app-render coverage. Run the focused feature tests directly:
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+```sh
+npm test -- --runInBand src/features/books
+```
 
-# Learn More
+Jest is configured to transform the React Navigation ES modules used by the app render test.
 
-To learn more about React Native, take a look at the following resources:
+## AI approach
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+How I would do this task with an AI coding assistant is described in [AI_APPROACH.md](./AI_APPROACH.md). In short: an instructions file with the project rules, a plan reviewed before coding, small steps that are each tested, reviewed, and committed, and automatic checks (format, lint, tests) after every change.
+
+## Known issues
+
+- **Failed next-page loads are silent.** If loading the next page of search results fails, the already loaded results stay visible, but there is no inline error, footer loader, or retry button at the end of the list.
+- **Edition details may not match the expected edition.** The details screen uses the first edition returned by Open Library for a work, which may be a different language or printing.
+- **Author names depend on the search result.** The work endpoint returns only author keys, so author names are passed from the search result instead of making an extra request per author. If they are missing, the details screen shows "Unknown author".
+- **No offline support.** The query cache is in memory only, so results and details are not available after an app restart or without a network connection.
+- **Incomplete API data.** Book and edition metadata depends on Open Library and may be missing; empty fields are shown as "—".
+
+## TODO and potential improvements
+
+Given the limited time for this task, I focused on the required flows, error and slow-network handling, and tests for the riskiest logic. With more time, I would:
+
+- Add a footer loader and an inline retry for failed pagination requests.
+- Persist the query cache with AsyncStorage and connect network state to the query lifecycle for an offline-friendly experience.
+- Fetch author names from the Authors API when they are not passed from search (for example, for deep links).
+- Let users browse and select a specific edition.
+- Add runtime validation for API responses (for example, with Zod) to handle schema changes more safely.
+- Expand tests for pagination, navigation, and additional incomplete API responses.

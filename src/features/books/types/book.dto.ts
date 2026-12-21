@@ -17,7 +17,7 @@ export interface BookDetailsDTO {
   title: string;
   description?: string | { type?: string; value: string };
   covers?: number[];
-  first_published_date?: string;
+  first_publish_date?: string;
   subjects?: string[];
   authors?: {
     author: {

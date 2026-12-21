@@ -2,10 +2,7 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { bookQueryKeys } from './bookQueryKeys';
 import { searchBooks } from '../api/booksApi';
-import {
-  BOOKS_STALE_TIME_MS,
-  MIN_SEARCH_LENGTH,
-} from '../constants';
+import { BOOKS_STALE_TIME_MS, MIN_SEARCH_LENGTH } from '../constants';
 
 export function useBookSearchQuery(query: string) {
   return useInfiniteQuery({

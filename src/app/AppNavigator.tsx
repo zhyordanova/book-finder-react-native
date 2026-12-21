@@ -2,8 +2,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { RootStackParamList } from './navigationTypes';
 import { NavigationContainer } from '@react-navigation/native';
-import { BookSearchScreen } from '../features/books/screens/BookSearchScreen';
-import { BookDetailsScreen } from '../features/books/screens/BookDetailsScreen';
+import { BookSearchScreen } from '../features/books/screens/home/BookSearchScreen';
+import { BookDetailsScreen } from '../features/books/screens/book-details/BookDetailsScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

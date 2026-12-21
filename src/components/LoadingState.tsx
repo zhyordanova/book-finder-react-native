@@ -1,8 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import {
-  LoadingStateSize,
-  type LoadingStateSizeType,
-} from '../constants';
+import { LoadingStateSize, type LoadingStateSizeType } from '../constants';
 import { colors, spacing, typography } from '../theme';
 
 interface LoadingStateProps {

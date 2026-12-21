@@ -41,9 +41,7 @@ export function BookSearchResults({
 
   if (isPending || (isFetching && books.length === 0)) {
     return (
-      <LoadingState
-        message={isSlowLoading ? 'Still loading...' : undefined}
-      />
+      <LoadingState message={isSlowLoading ? 'Still loading...' : undefined} />
     );
   }
 
@@ -51,9 +49,7 @@ export function BookSearchResults({
     return (
       <ErrorState
         message={
-          isTimeout
-            ? 'The request took too long.'
-            : 'Could not load books.'
+          isTimeout ? 'The request took too long.' : 'Could not load books.'
         }
         onRetry={onRetry}
       />

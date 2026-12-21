@@ -9,13 +9,15 @@ import {
   radii,
   spacing,
   typography,
-} from '../../../theme';
+} from '../../../../theme';
 
-import { RootStackParamList } from '../../../app/navigationTypes';
-import { MIN_SEARCH_LENGTH } from '../constants';
-import { useBookSearchQuery } from '../queries';
-import { BookSearchResults } from '../components';
-import { Button } from '../../../components';
+import { RootStackParamList } from '../../../../app/navigationTypes';
+import { MIN_SEARCH_LENGTH } from '../../constants';
+import { useBookSearchQuery } from '../../queries';
+import { BookSearchResults } from '../../components';
+import { Button } from '../../../../components';
+import { useSlowRequest } from '../../hooks/useSlowRequest';
+import { RequestTimeoutError } from '../../utils/fetchWithTimeout';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookSearch'>;
 
@@ -32,11 +34,15 @@ export function BookSearchScreen({ navigation }: Props) {
     isFetching,
     isRefetching,
     isError,
+    error,
     isFetchingNextPage,
     fetchNextPage,
     hasNextPage,
     refetch,
   } = useBookSearchQuery(submittedSearch);
+  const isSlowRequest = useSlowRequest(
+    Boolean(submittedSearch) && (isPending || isFetching),
+  );
 
   const books = data?.pages.flatMap(page => page.books) ?? [];
 
@@ -74,11 +80,7 @@ export function BookSearchScreen({ navigation }: Props) {
           style={styles.input}
         />
         <View style={styles.searchButtonContainer}>
-          <Button
-            label="Search"
-            disabled={!canSubmit}
-            onPress={submitSearch}
-          />
+          <Button label="Search" disabled={!canSubmit} onPress={submitSearch} />
         </View>
       </View>
 
@@ -88,7 +90,9 @@ export function BookSearchScreen({ navigation }: Props) {
           isPending={isPending}
           isFetching={isFetching}
           isRefetching={isRefetching}
+          isSlowLoading={isSlowRequest}
           isError={isError}
+          isTimeout={error instanceof RequestTimeoutError}
           books={books}
           hasNextPage={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}

@@ -23,9 +23,8 @@ interface RemoteCoverProps {
 }
 
 function RemoteCover({ uri, coverSize }: RemoteCoverProps) {
-  const [status, setStatus] = useState<Exclude<CoverStatus, 'empty'>>(
-    'loading',
-  );
+  const [status, setStatus] =
+    useState<Exclude<CoverStatus, 'empty'>>('loading');
 
   if (status === 'error') {
     return (
@@ -36,13 +35,7 @@ function RemoteCover({ uri, coverSize }: RemoteCoverProps) {
   }
 
   return (
-    <View
-      style={[
-        styles.cover,
-        coverSize,
-        styles.placeholder,
-      ]}
-    >
+    <View style={[styles.cover, coverSize, styles.placeholder]}>
       {status === 'loading' && (
         <LoadingState size={LoadingStateSize.Small} overlay />
       )}

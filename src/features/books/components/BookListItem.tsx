@@ -29,9 +29,9 @@ export function BookListItem({ book, onPress }: Props) {
         )}
       </View>
 
-        <Text style={styles.chevron} accessibilityElementsHidden>
-          ›
-        </Text>
+      <Text style={styles.chevron} accessibilityElementsHidden>
+        ›
+      </Text>
     </Pressable>
   );
 }
