@@ -9,7 +9,9 @@ interface BookSearchResultsProps {
   isPending: boolean;
   isFetching: boolean;
   isRefetching: boolean;
+  isSlowLoading: boolean;
   isError: boolean;
+  isTimeout: boolean;
   books: Book[];
   hasNextPage: boolean;
   isFetchingNextPage: boolean;
@@ -23,7 +25,9 @@ export function BookSearchResults({
   isPending,
   isFetching,
   isRefetching,
+  isSlowLoading,
   isError,
+  isTimeout,
   books,
   hasNextPage,
   isFetchingNextPage,
@@ -36,11 +40,24 @@ export function BookSearchResults({
   }
 
   if (isPending || (isFetching && books.length === 0)) {
-    return <LoadingState />;
+    return (
+      <LoadingState
+        message={isSlowLoading ? 'Still loading...' : undefined}
+      />
+    );
   }
 
   if (isError && books.length === 0) {
-    return <ErrorState onRetry={onRetry} />;
+    return (
+      <ErrorState
+        message={
+          isTimeout
+            ? 'The request took too long.'
+            : 'Could not load books.'
+        }
+        onRetry={onRetry}
+      />
+    );
   }
 
   if (books.length === 0) {

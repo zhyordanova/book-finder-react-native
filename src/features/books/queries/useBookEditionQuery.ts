@@ -10,5 +10,6 @@ export function useBookEditionQuery(workId: string) {
     queryFn: ({ signal }) => getBookEdition(workId, signal),
     enabled: Boolean(workId),
     staleTime: BOOKS_STALE_TIME_MS,
+    retry: 1,
   });
 }

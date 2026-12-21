@@ -10,6 +10,7 @@ import {
   SearchBooksResponseDTO,
 } from '../types/book.dto';
 import { BOOKS_PAGE_SIZE } from '../constants';
+import { fetchWithTimeout } from '../utils/fetchWithTimeout';
 
 const BASE_URL = 'https://openlibrary.org';
 
@@ -30,9 +31,10 @@ export async function searchBooks({
     limit: String(BOOKS_PAGE_SIZE),
   });
 
-  const response = await fetch(`${BASE_URL}/search.json?${params.toString()}`, {
+  const response = await fetchWithTimeout(
+    `${BASE_URL}/search.json?${params.toString()}`,
     signal,
-  });
+  );
 
   if (response.status === 422) {
     return {
@@ -57,9 +59,10 @@ export async function getBookDetails(
   workId: string,
   signal?: AbortSignal,
 ): Promise<BookDetails> {
-  const workResponse = await fetch(`https://openlibrary.org${workId}.json`, {
+  const workResponse = await fetchWithTimeout(
+    `https://openlibrary.org${workId}.json`,
     signal,
-  });
+  );
 
   if (!workResponse.ok) {
     throw new Error(`Failed to fetch book details: ${workResponse.status}`);
@@ -73,9 +76,9 @@ export async function getBookEdition(
   workId: string,
   signal?: AbortSignal,
 ): Promise<BookEdition> {
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `https://openlibrary.org${workId}/editions.json?limit=1`,
-    { signal },
+    signal,
   );
 
   if (!response.ok) {

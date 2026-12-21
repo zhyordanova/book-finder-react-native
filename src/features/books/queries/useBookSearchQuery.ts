@@ -29,5 +29,6 @@ export function useBookSearchQuery(query: string) {
 
     enabled: query.trim().length >= MIN_SEARCH_LENGTH,
     staleTime: BOOKS_STALE_TIME_MS,
+    retry: 1,
   });
 }

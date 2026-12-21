@@ -10,6 +10,7 @@ interface EditionDetailsProps {
   numberOfPages?: number;
   isLoading?: boolean;
   isError?: boolean;
+  isSlowLoading?: boolean;
 }
 
 export function EditionDetails({
@@ -18,6 +19,7 @@ export function EditionDetails({
   numberOfPages,
   isLoading = false,
   isError = false,
+  isSlowLoading = false,
 }: EditionDetailsProps) {
   return (
     <View style={styles.editionDetails}>
@@ -26,7 +28,9 @@ export function EditionDetails({
         label="Publisher"
         value={
           isLoading
-            ? 'Loading...'
+            ? isSlowLoading
+              ? 'Still loading...'
+              : 'Loading...'
             : isError
               ? 'Unavailable'
               : formatList(publishers)
@@ -34,13 +38,21 @@ export function EditionDetails({
       />
       <DetailRow
         label="Published"
-        value={isLoading ? 'Loading...' : publishedDate ?? '—'}
+        value={
+          isLoading
+            ? isSlowLoading
+              ? 'Still loading...'
+              : 'Loading...'
+            : publishedDate ?? '—'
+        }
       />
       <DetailRow
         label="Pages"
         value={
           isLoading
-            ? 'Loading...'
+            ? isSlowLoading
+              ? 'Still loading...'
+              : 'Loading...'
             : isError
               ? 'Unavailable'
               : numberOfPages ?? '—'
