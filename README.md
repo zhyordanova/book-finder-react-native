@@ -116,10 +116,6 @@ npm test -- --runInBand src/features/books
 
 Jest is configured to transform the React Navigation ES modules used by the app render test.
 
-## AI approach
-
-How I would do this task with an AI coding assistant is described in [AI_APPROACH.md](./AI_APPROACH.md). In short: an instructions file with the project rules, a plan reviewed before coding, small steps that are each tested, reviewed, and committed, and automatic checks (format, lint, tests) after every change.
-
 ## Known issues
 
 - **Failed next-page loads are silent.** If loading the next page of search results fails, the already loaded results stay visible, but there is no inline error, footer loader, or retry button at the end of the list.
@@ -138,3 +134,7 @@ Given the limited time for this task, I focused on the required flows, error and
 - Let users browse and select a specific edition.
 - Add runtime validation for API responses (for example, with Zod) to handle schema changes more safely.
 - Expand tests for pagination, navigation, and additional incomplete API responses.
+
+## AI approach
+
+How I would do this task with an AI coding assistant is described in [AI_APPROACH.md](./AI_APPROACH.md). In short: an instructions file with the project rules, a plan reviewed before coding, small steps that are each tested, reviewed, and committed, and automatic checks (format, lint, tests) after every change.
