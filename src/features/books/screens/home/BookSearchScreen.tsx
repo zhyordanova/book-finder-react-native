@@ -48,6 +48,13 @@ export function BookSearchScreen({ navigation }: Props) {
 
   const canSubmit = normalizeSearch.length >= MIN_SEARCH_LENGTH;
 
+  const changeSearchText = (text: string) => {
+    setSearchText(text);
+    if (!text.trim()) {
+      setSubmittedSearch('');
+    }
+  };
+
   const submitSearch = () => {
     if (!canSubmit) {
       return;
@@ -70,7 +77,7 @@ export function BookSearchScreen({ navigation }: Props) {
       <View style={styles.searchRow}>
         <TextInput
           value={searchText}
-          onChangeText={setSearchText}
+          onChangeText={changeSearchText}
           placeholder="Search books by title or author..."
           placeholderTextColor={colors.placeholder}
           accessibilityLabel="Search books"

@@ -74,6 +74,32 @@ describe('BookSearchScreen', () => {
     }
   });
 
+  it.each(['', '   '])(
+    'clears results when the search input becomes %j',
+    async clearedText => {
+      mockSearchBooks.mockResolvedValue({
+        books: [{ id: '/works/OL1W', title: 'The Hobbit', authors: [] }],
+        total: 1,
+      });
+      await renderSearchScreen();
+      await submitSearch();
+      expect(await screen.findByText('The Hobbit')).toBeOnTheScreen();
+
+      const input = screen.getByLabelText('Search books');
+      await fireEvent.changeText(input, 'ho');
+      expect(screen.getByText('The Hobbit')).toBeOnTheScreen();
+
+      await fireEvent.changeText(input, clearedText);
+      expect(screen.getByText('Search for your next book!')).toBeOnTheScreen();
+      expect(screen.queryByText('The Hobbit')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled();
+
+      await fireEvent.changeText(input, 'hobbit');
+      expect(screen.getByText('Search for your next book!')).toBeOnTheScreen();
+      expect(mockSearchBooks).toHaveBeenCalledTimes(1);
+    },
+  );
+
   it('shows an error and fetches results when Retry is pressed', async () => {
     mockSearchBooks.mockRejectedValue(new Error('Search failed'));
     await renderSearchScreen();

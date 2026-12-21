@@ -93,7 +93,7 @@ src/
 ## Data flow
 
 1. The user enters a title or author and submits the search.
-2. The search screen calls the Open Library Search API and loads more results as the list reaches the end.
+2. The search screen calls the Open Library Search API and loads more results as the list reaches the end. Clearing the search field or leaving only whitespace resets the results.
 3. Selecting a result navigates to the details screen with the work key and author names from the search result.
 4. The details screen loads the work data and the first edition returned by Open Library.
 5. API responses are mapped to app-facing TypeScript models before they reach the UI.
