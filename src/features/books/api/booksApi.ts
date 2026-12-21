@@ -1,9 +1,17 @@
-import { mapSearchBook } from '../mappers/bookMapper';
-import { BookSearchResult } from '../types/book';
-import { SearchBooksResponseDTO } from '../types/book.dto';
+import {
+  mapBookDetails,
+  mapBookEdition,
+  mapSearchBook,
+} from '../mappers/bookMapper';
+import { BookDetails, BookEdition, BookSearchResult } from '../types/book';
+import {
+  BookDetailsDTO,
+  EditionsResponseDTO,
+  SearchBooksResponseDTO,
+} from '../types/book.dto';
+import { BOOKS_PAGE_SIZE } from '../constants';
 
 const BASE_URL = 'https://openlibrary.org';
-const PAGE_SIZE = 20;
 
 interface SearchBooksParams {
   query: string;
@@ -19,7 +27,7 @@ export async function searchBooks({
   const params = new URLSearchParams({
     q: query,
     page: String(page),
-    limit: String(PAGE_SIZE),
+    limit: String(BOOKS_PAGE_SIZE),
   });
 
   const response = await fetch(`${BASE_URL}/search.json?${params.toString()}`, {
@@ -43,4 +51,37 @@ export async function searchBooks({
     books: data.docs.map(mapSearchBook),
     total: data.num_found,
   };
+}
+
+export async function getBookDetails(
+  workId: string,
+  signal?: AbortSignal,
+): Promise<BookDetails> {
+  const workResponse = await fetch(`https://openlibrary.org${workId}.json`, {
+    signal,
+  });
+
+  if (!workResponse.ok) {
+    throw new Error(`Failed to fetch book details: ${workResponse.status}`);
+  }
+
+  const data = (await workResponse.json()) as BookDetailsDTO;
+  return mapBookDetails(data);
+}
+
+export async function getBookEdition(
+  workId: string,
+  signal?: AbortSignal,
+): Promise<BookEdition> {
+  const response = await fetch(
+    `https://openlibrary.org${workId}/editions.json?limit=1`,
+    { signal },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Failed to fetch editions: ${response.status}`);
+  }
+
+  const data = (await response.json()) as EditionsResponseDTO;
+  return mapBookEdition(data.entries[0]);
 }

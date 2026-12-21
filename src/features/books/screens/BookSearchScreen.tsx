@@ -1,5 +1,5 @@
+import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
-import { useMemo, useState } from 'react';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,74 +12,93 @@ import {
 } from '../../../theme';
 
 import { RootStackParamList } from '../../../app/navigationTypes';
-import { useDebouncedValue } from '../hooks/useDebouncedValue';
-import {
-  MIN_SEARCH_LENGTH,
-  useBookSearchQuery,
-} from '../queries/useBookSearchQuery';
-import { BookSearchResults } from '../components/BookSearchResults';
+import { MIN_SEARCH_LENGTH } from '../constants';
+import { useBookSearchQuery } from '../queries';
+import { BookSearchResults } from '../components';
+import { Button } from '../../../components';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookSearch'>;
 
 export function BookSearchScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const [searchText, setSearchText] = useState('');
+  const [submittedSearch, setSubmittedSearch] = useState('');
 
   const normalizeSearch = searchText.trim();
-
-  const [debouncedSearch, setDebouncedSearch] = useDebouncedValue(
-    normalizeSearch,
-    400,
-  );
 
   const {
     data,
     isPending,
+    isFetching,
+    isRefetching,
     isError,
     isFetchingNextPage,
     fetchNextPage,
     hasNextPage,
     refetch,
-  } = useBookSearchQuery(debouncedSearch);
+  } = useBookSearchQuery(submittedSearch);
 
-  const books = useMemo(
-    () => data?.pages.flatMap(page => page.books) ?? [],
-    [data],
-  );
+  const books = data?.pages.flatMap(page => page.books) ?? [];
 
-  const hasSearch = debouncedSearch.length >= MIN_SEARCH_LENGTH;
-  const isWaitingForDebounce = normalizeSearch !== debouncedSearch;
+  const canSubmit = normalizeSearch.length >= MIN_SEARCH_LENGTH;
 
-  const showResults = hasSearch && !isWaitingForDebounce;
+  const submitSearch = () => {
+    if (!canSubmit) {
+      return;
+    }
+
+    if (normalizeSearch === submittedSearch) {
+      if (!isFetching) {
+        refetch();
+      }
+      return;
+    }
+
+    setSubmittedSearch(normalizeSearch);
+  };
 
   return (
     <View
       style={[styles.container, { paddingBottom: insets.bottom + spacing.md }]}
     >
-      <TextInput
-        value={searchText}
-        onChangeText={setSearchText}
-        placeholder="Search books by title or author..."
-        placeholderTextColor={colors.placeholder}
-        accessibilityLabel="Search books"
-        returnKeyType="search"
-        onSubmitEditing={() => setDebouncedSearch(normalizeSearch)}
-        autoCorrect={false}
-        style={styles.input}
-      />
+      <View style={styles.searchRow}>
+        <TextInput
+          value={searchText}
+          onChangeText={setSearchText}
+          placeholder="Search books by title or author..."
+          placeholderTextColor={colors.placeholder}
+          accessibilityLabel="Search books"
+          returnKeyType="search"
+          onSubmitEditing={submitSearch}
+          autoCorrect={false}
+          style={styles.input}
+        />
+        <View style={styles.searchButtonContainer}>
+          <Button
+            label="Search"
+            disabled={!canSubmit}
+            onPress={submitSearch}
+          />
+        </View>
+      </View>
 
       <View style={styles.content}>
         <BookSearchResults
-          showResults={showResults}
+          submittedQuery={submittedSearch}
           isPending={isPending}
+          isFetching={isFetching}
+          isRefetching={isRefetching}
           isError={isError}
           books={books}
           hasNextPage={hasNextPage}
           isFetchingNextPage={isFetchingNextPage}
-          onFetchNextPage={() => fetchNextPage()}
+          onFetchNextPage={fetchNextPage}
           onRetry={() => refetch()}
           onBookPress={book =>
-            navigation.navigate('BookDetails', { workId: book.id })
+            navigation.navigate('BookDetails', {
+              workId: book.id,
+              authors: book.authors,
+            })
           }
         />
       </View>
@@ -94,14 +113,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingTop: spacing.md,
   },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   input: {
     ...typography.body,
+    flex: 1,
     borderWidth: borderWidths.hairline,
     borderColor: colors.border,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     color: colors.textPrimary,
+  },
+  searchButtonContainer: {
+    marginLeft: spacing.sm,
   },
   content: {
     flex: 1,

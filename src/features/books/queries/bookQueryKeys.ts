@@ -5,4 +5,7 @@ export const bookQueryKeys = {
 
   details: (workId: string) =>
     [...bookQueryKeys.all, 'details', workId] as const,
+
+  edition: (workId: string) =>
+    [...bookQueryKeys.all, 'edition', workId] as const,
 };

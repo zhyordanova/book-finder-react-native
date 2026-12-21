@@ -11,3 +11,18 @@ export interface BookSearchResult {
   books: Book[];
   total: number;
 }
+
+export interface BookDetails {
+  id: string;
+  title: string;
+  description?: string;
+  coverUrl?: string;
+  firstPublishDate?: string;
+  subjects: string[];
+}
+
+export interface BookEdition {
+  publishers: string[];
+  publishDate?: string;
+  numberOfPages?: number;
+}

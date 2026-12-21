@@ -3,6 +3,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { RootStackParamList } from './navigationTypes';
 import { NavigationContainer } from '@react-navigation/native';
 import { BookSearchScreen } from '../features/books/screens/BookSearchScreen';
+import { BookDetailsScreen } from '../features/books/screens/BookDetailsScreen';
 import { colors } from '../theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -30,11 +31,11 @@ export function AppNavigator() {
           component={BookSearchScreen}
           options={{ title: 'Books' }}
         />
-        {/* <Stack.Screen
+        <Stack.Screen
           name="BookDetails"
           component={BookDetailsScreen}
           options={{ title: 'Book Details' }}
-        /> */}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '../../../theme';
 
 import { Book } from '../types/book';
+import { formatAuthors } from '../utils/formatAuthors';
 import { BookCover } from './BookCover';
 
 interface Props {
@@ -20,13 +21,17 @@ export function BookListItem({ book, onPress }: Props) {
         </Text>
 
         <Text style={styles.subtitle} numberOfLines={2}>
-          {book.authors.join(', ') || 'Unknown author'}
+          {formatAuthors(book.authors)}
         </Text>
 
         {book.firstPublishYear && (
           <Text style={styles.year}>{book.firstPublishYear}</Text>
         )}
       </View>
+
+        <Text style={styles.chevron} accessibilityElementsHidden>
+          ›
+        </Text>
     </Pressable>
   );
 }
@@ -55,6 +60,13 @@ const styles = StyleSheet.create({
   year: {
     marginTop: spacing.xs,
     ...typography.caption,
+    color: colors.textSecondary,
+  },
+  chevron: {
+    alignSelf: 'center',
+    marginLeft: spacing.sm,
+    paddingRight: spacing.md,
+    ...typography.pageTitle,
     color: colors.textSecondary,
   },
 });

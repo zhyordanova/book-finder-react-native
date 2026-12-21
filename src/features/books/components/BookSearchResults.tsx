@@ -1,12 +1,14 @@
-import { FlatList } from 'react-native';
-
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { EmptyState, ErrorState, LoadingState } from '../../../components';
+import { colors, spacing } from '../../../theme';
 import { Book } from '../types/book';
-import { BookListItem } from './BookListItem';
+import { BookList } from './BookList';
 
 interface BookSearchResultsProps {
-  showResults: boolean;
+  submittedQuery: string;
   isPending: boolean;
+  isFetching: boolean;
+  isRefetching: boolean;
   isError: boolean;
   books: Book[];
   hasNextPage: boolean;
@@ -17,8 +19,10 @@ interface BookSearchResultsProps {
 }
 
 export function BookSearchResults({
-  showResults,
+  submittedQuery,
   isPending,
+  isFetching,
+  isRefetching,
   isError,
   books,
   hasNextPage,
@@ -27,11 +31,11 @@ export function BookSearchResults({
   onRetry,
   onBookPress,
 }: BookSearchResultsProps) {
-  if (!showResults) {
+  if (!submittedQuery) {
     return <EmptyState message="Search for your next book!" />;
   }
 
-  if (isPending) {
+  if (isPending || (isFetching && books.length === 0)) {
     return <LoadingState />;
   }
 
@@ -44,19 +48,31 @@ export function BookSearchResults({
   }
 
   return (
-    <FlatList
-      data={books}
-      keyExtractor={item => item.id}
-      renderItem={({ item }) => (
-        <BookListItem book={item} onPress={() => onBookPress(item)} />
+    <View style={styles.container}>
+      {isRefetching && (
+        <View style={styles.refetchIndicator}>
+          <ActivityIndicator size="small" color={colors.primary} />
+        </View>
       )}
-      onEndReached={() => {
-        if (hasNextPage && !isFetchingNextPage) {
-          onFetchNextPage();
-        }
-      }}
-      onEndReachedThreshold={0.5}
-      keyboardShouldPersistTaps="handled"
-    />
+      <BookList
+        books={books}
+        hasNextPage={hasNextPage}
+        isFetchingNextPage={isFetchingNextPage}
+        onFetchNextPage={onFetchNextPage}
+        onBookPress={onBookPress}
+      />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  refetchIndicator: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    zIndex: 1,
+  },
+});
