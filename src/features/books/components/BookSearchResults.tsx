@@ -7,6 +7,7 @@ import { BookList } from './BookList';
 interface BookSearchResultsProps {
   submittedQuery: string;
   isPending: boolean;
+  isPaused: boolean;
   isFetching: boolean;
   isRefetching: boolean;
   isSlowLoading: boolean;
@@ -23,6 +24,7 @@ interface BookSearchResultsProps {
 export function BookSearchResults({
   submittedQuery,
   isPending,
+  isPaused,
   isFetching,
   isRefetching,
   isSlowLoading,
@@ -37,6 +39,12 @@ export function BookSearchResults({
 }: BookSearchResultsProps) {
   if (!submittedQuery) {
     return <EmptyState message="Search for your next book!" />;
+  }
+
+  if (isPaused && isPending) {
+    return (
+      <EmptyState message="You're offline. Try a previously loaded search." />
+    );
   }
 
   if (isPending || (isFetching && books.length === 0)) {

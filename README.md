@@ -9,7 +9,8 @@ A cross-platform mobile app for searching books in the Open Library catalog and 
 - A details screen for the selected work, including available description, subjects, cover, publication date, publisher, and page count.
 - Loading, empty, and error states, with retry actions for failed requests.
 - Request timeout (15 seconds) and a "Still loading..." message when a request takes longer than 3 seconds.
-- Placeholder artwork when a book cover is unavailable or cannot be loaded.
+- Previously loaded searches and book details can be reopened offline after an app restart.
+- Medium-size cover images on both screens, with placeholder artwork when a cover is unavailable or cannot be loaded.
 - Native stack navigation between search results and book details.
 
 Book and edition metadata may be incomplete because the app displays data supplied by Open Library.
@@ -25,7 +26,7 @@ Book and edition metadata may be incomplete because the app displays data suppli
 - **Framework:** React Native (bootstrapped with [`@react-native-community/cli`](https://github.com/react-native-community/cli))
 - **Language:** TypeScript
 - **Navigation:** React Navigation Native Stack
-- **Data Fetching and Caching:** TanStack Query for server-state lifecycle and in-memory caching
+- **Data Fetching and Caching:** TanStack Query with AsyncStorage for persistence and NetInfo for connectivity
 - **Styling:** React Native `StyleSheet`
 - **Data Source:** [Open Library Search, Works, and Editions APIs](https://openlibrary.org/developer/api)
 
@@ -98,6 +99,10 @@ src/
 4. The details screen loads the work data and the first edition returned by Open Library.
 5. API responses are mapped to app-facing TypeScript models before they reach the UI.
 
+## Offline use
+
+While online, submit a search and open a book to cache its details. After restarting offline, submit the same search again to see the saved results. Only successfully loaded results, pages, and details are available; new requests wait for a connection. Work and edition details are cached separately, so edition fields show as unavailable if that edition was not loaded successfully while online. The saved cache expires after 24 hours without a new snapshot. Cover images are not explicitly saved for offline use.
+
 ## Checks
 
 The project includes scripts for tests, TypeScript checking, and linting:
@@ -120,8 +125,8 @@ Jest is configured to transform the React Navigation ES modules used by the app 
 
 - **Failed next-page loads are silent.** If loading the next page of search results fails, the already loaded results stay visible, but there is no inline error, footer loader, or retry button at the end of the list.
 - **Edition details may not match the expected edition.** The details screen uses the first edition returned by Open Library for a work, which may be a different language or printing.
+- **Offline edition data depends on a successful earlier load.** If the edition request did not complete successfully while online, edition-only fields are unavailable offline.
 - **Author names depend on the search result.** The work endpoint returns only author keys, so author names are passed from the search result instead of making an extra request per author. If they are missing, the details screen shows "Unknown author".
-- **No offline support.** The query cache is in memory only, so results and details are not available after an app restart or without a network connection.
 - **Incomplete API data.** Book and edition metadata depends on Open Library and may be missing; empty fields are shown as "—".
 
 ## TODO and potential improvements
@@ -129,12 +134,7 @@ Jest is configured to transform the React Navigation ES modules used by the app 
 Given the limited time for this task, I focused on the required flows, error and slow-network handling, and tests for the riskiest logic. With more time, I would:
 
 - Add a footer loader and an inline retry for failed pagination requests.
-- Persist the query cache with AsyncStorage and connect network state to the query lifecycle for an offline-friendly experience.
 - Fetch author names from the Authors API when they are not passed from search (for example, for deep links).
 - Let users browse and select a specific edition.
 - Add runtime validation for API responses (for example, with Zod) to handle schema changes more safely.
 - Expand tests for pagination, navigation, and additional incomplete API responses.
-
-## AI approach
-
-How I would do this task with an AI coding assistant is described in [AI_APPROACH.md](./AI_APPROACH.md). In short: an instructions file with the project rules, a plan reviewed before coding, small steps that are each tested, reviewed, and committed, and automatic checks (format, lint, tests) after every change.

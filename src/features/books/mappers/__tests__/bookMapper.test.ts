@@ -41,7 +41,7 @@ describe('book mappers', () => {
       }),
     ).toMatchObject({
       description: 'A description',
-      coverUrl: 'https://covers.openlibrary.org/b/id/123-L.jpg',
+      coverUrl: 'https://covers.openlibrary.org/b/id/123-M.jpg',
       firstPublishDate: 'September 21, 1937',
     });
 

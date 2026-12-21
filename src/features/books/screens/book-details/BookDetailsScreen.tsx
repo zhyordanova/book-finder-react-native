@@ -22,6 +22,8 @@ export function BookDetailsScreen({ route }: Props) {
   const {
     data: book,
     isPending,
+    isPaused,
+    isFetching,
     isError,
     error,
     refetch,
@@ -29,12 +31,20 @@ export function BookDetailsScreen({ route }: Props) {
   const {
     data: edition,
     isPending: isEditionPending,
+    isPaused: isEditionPaused,
     isError: isEditionError,
   } = useBookEditionQuery(workId);
-  const isSlowWorkRequest = useSlowRequest(isPending);
-  const isSlowEditionRequest = useSlowRequest(isEditionPending);
+  const isSlowWorkRequest = useSlowRequest(isPending && isFetching);
+  const isEditionLoading = isEditionPending && !isEditionPaused;
+  const isSlowEditionRequest = useSlowRequest(isEditionLoading);
 
   const authorsText = formatAuthors(authors);
+
+  if (isPaused && isPending) {
+    return (
+      <EmptyState message="You're offline. These details aren't cached." />
+    );
+  }
 
   if (isPending) {
     return (
@@ -44,7 +54,7 @@ export function BookDetailsScreen({ route }: Props) {
     );
   }
 
-  if (isError) {
+  if (isError && !book) {
     return (
       <ErrorState
         message={
@@ -77,8 +87,8 @@ export function BookDetailsScreen({ route }: Props) {
         publishers={edition?.publishers ?? []}
         publishedDate={edition?.publishDate ?? book.firstPublishDate}
         numberOfPages={edition?.numberOfPages}
-        isLoading={isEditionPending}
-        isError={isEditionError}
+        isLoading={isEditionLoading}
+        isError={!edition && (isEditionError || isEditionPaused)}
         isSlowLoading={isSlowEditionRequest}
       />
 

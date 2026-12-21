@@ -31,6 +31,7 @@ export function BookSearchScreen({ navigation }: Props) {
   const {
     data,
     isPending,
+    isPaused,
     isFetching,
     isRefetching,
     isError,
@@ -40,9 +41,7 @@ export function BookSearchScreen({ navigation }: Props) {
     hasNextPage,
     refetch,
   } = useBookSearchQuery(submittedSearch);
-  const isSlowRequest = useSlowRequest(
-    Boolean(submittedSearch) && (isPending || isFetching),
-  );
+  const isSlowRequest = useSlowRequest(Boolean(submittedSearch) && isFetching);
 
   const books = data?.pages.flatMap(page => page.books) ?? [];
 
@@ -95,6 +94,7 @@ export function BookSearchScreen({ navigation }: Props) {
         <BookSearchResults
           submittedQuery={submittedSearch}
           isPending={isPending}
+          isPaused={isPaused}
           isFetching={isFetching}
           isRefetching={isRefetching}
           isSlowLoading={isSlowRequest}

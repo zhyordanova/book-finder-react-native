@@ -5,15 +5,19 @@ import {
   SearchBookDTO,
 } from '../types/book.dto';
 
+function getCoverUrl(coverId?: number): string | undefined {
+  return coverId
+    ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`
+    : undefined;
+}
+
 export function mapSearchBook(dto: SearchBookDTO): Book {
   return {
     id: dto.key,
     title: dto.title,
     authors: dto.author_name ?? [],
     firstPublishYear: dto.first_publish_year,
-    coverUrl: dto.cover_i
-      ? `https://covers.openlibrary.org/b/id/${dto.cover_i}-M.jpg`
-      : undefined,
+    coverUrl: getCoverUrl(dto.cover_i),
     editionId: dto.edition_key?.[0],
   };
 }
@@ -28,9 +32,7 @@ export function mapBookDetails(dto: BookDetailsDTO): BookDetails {
     id: dto.key,
     title: dto.title,
     description,
-    coverUrl: dto.covers?.[0]
-      ? `https://covers.openlibrary.org/b/id/${dto.covers[0]}-L.jpg`
-      : undefined,
+    coverUrl: getCoverUrl(dto.covers?.[0]),
     firstPublishDate: dto.first_publish_date,
     subjects: dto.subjects ?? [],
   };
